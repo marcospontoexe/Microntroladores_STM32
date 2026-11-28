@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdio.h>		// snprintf(), usada para converter o número em texto
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -90,10 +90,9 @@ int main(void)
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  char buffer[16];		// texto do número: cabe qualquer int32_t (até 11 caracteres) mais o '\0'
+  int32_t valor = 325614;	// valor enviado pela serial
   /* USER CODE END 2 */
-  int8_t buffer[6];		// variável para armazenar o buffer da uart
-  int32_t valor = 325614;
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -101,10 +100,13 @@ int main(void)
   {
     /* USER CODE END WHILE */
 
-	  HAL_UART_Transmit(&huart1, "Valor: ", 7, 200);  // envia "Valor: " pelo uart
-	  HAL_UART_Transmit(&huart1, buffer, sprintf(buffer, "%04ld"), 200);  //sprintf(buffer, "%04ld") converte o float para string
-	  HAL_UART_Transmit(&huart1, "\r\n", 2, 200);  // pula uma linha
     /* USER CODE BEGIN 3 */
+	  int tamanho = snprintf(buffer, sizeof(buffer), "%04ld", (long)valor);	// converte o inteiro em texto e devolve quantos caracteres escreveu
+
+	  HAL_UART_Transmit(&huart1, (uint8_t *)"Valor: ", 7, 200);	// envia "Valor: " pela UART, com timeout de 200 ms
+	  HAL_UART_Transmit(&huart1, (uint8_t *)buffer, (uint16_t)tamanho, 200);	// envia o número
+	  HAL_UART_Transmit(&huart1, (uint8_t *)"\r\n", 2, 200);	// pula uma linha
+	  HAL_Delay(1000);		// espera cerca de 1 s antes de enviar de novo
   }
   /* USER CODE END 3 */
 }
